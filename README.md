@@ -1,0 +1,47 @@
+# California Housing · Kelompok 14
+
+Aplikasi Streamlit untuk menelusuri nilai median rumah per wilayah sensus California tahun 1990. Nilai dolar dalam aplikasi bersifat historis. Model tidak ditujukan untuk menilai properti saat ini.
+
+## Menjalankan aplikasi
+
+Gunakan Python 3.13 dan lingkungan virtual baru. Perintah berikut dijalankan dari direktori repositori.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Buka alamat yang tercetak di terminal. Data dan model sudah tersedia. Aplikasi tidak memerlukan API key. Pada Streamlit Community Cloud pilih repositori ini, branch `main`, berkas `app.py` dan Python 3.13 di Advanced settings.
+
+## Skenario demonstrasi
+
+1. Buka Data & EDA. Filter lokasi, ubah rentang usia, bandingkan histogram dengan korelasi, lalu aktifkan enam klaster di peta.
+2. Periksa pembagian 80/20, imputasi median, standardisasi, pengodean kategori, PCA 95% dan optimasi Random Forest.
+3. Bandingkan enam model menurut RMSE, MAE atau R². Periksa perubahan saat lipatan dibentuk menurut wilayah.
+4. Hitung satu estimasi dengan contoh 9695. Prediksi contoh notebook menggunakan model latih 80%. Model aplikasi telah dilatih kembali pada 100% data sehingga hasilnya berbeda.
+5. Di menu Banyak wilayah, unduh templat atau coba contoh langsung. Berkas UTF-8 menggunakan pemisah koma, titik desimal, sembilan kolom, maksimum 2 MB dan 5.000 baris. Hanya total_bedrooms yang boleh kosong. Unggahan diproses di memori dan tidak ditulis ke disk oleh kode aplikasi.
+
+## Reproduksi
+
+```bash
+python -m unittest -v test_app
+python train.py
+```
+
+Perintah kedua bersifat opsional. Pelatihan ulang memerlukan beberapa menit dan mengganti model.joblib, evaluation.json serta folds.csv. Gunakan hanya artefak joblib dari sumber tepercaya. Model disimpan bersama pipeline dan diperiksa setelah dimuat ulang. colab.json memuat ringkasan skor dari eksekusi Master Notebook, dipisahkan dari perhitungan ulang lokal. Tabel utama mengutip hasil Colab. Nilai lokal SVR bisa berbeda sedikit. Model dipilih berdasarkan rata-rata RMSE lima lipatan. Data pernah digunakan dalam eksplorasi dan pemilihan model, sehingga skor merupakan validasi internal.
+
+## Pemetaan Bab 3–7
+
+| Bab | Implementasi |
+|---|---|
+| 3 | SVR dengan kernel RBF dan standardisasi target |
+| 4 | Decision Tree Regressor sebagai pembanding pada pembagian 80/20 |
+| 5 | Random Forest, optimasi dan evaluasi dengan PCA |
+| 6 | K-Means pada koordinat, peta dan silhouette |
+| 7 | Eksperimen klasifikasi Gaussian Naïve Bayes dengan ambang median latih, F1 dan matriks kebingungan |
+
+Acuan pembelajaran berasal dari buku Abu Tholib, *Implementasi Machine Learning Berbasis Web dengan Framework Streamlit*. Inspirasi navigasi berasal dari [Telco Churn](https://telco-churn-web.streamlit.app/) dan [WDBC](https://wdbc-classification.streamlit.app/). Dataset [California Housing](https://github.com/ageron/handson-ml2/tree/master/datasets/housing) mengacu pada data sensus yang dianalisis Pace dan Barry (1997).
+
+## Pengembangan
+
+Untuk mengaktifkan pemeriksaan sebelum commit, pasang Lefthook dan detect-secrets, lalu jalankan `lefthook install`. Jangan unggah kredensial atau informasi pribadi.

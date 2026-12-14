@@ -1,0 +1,5 @@
+pre-commit:
+  commands:
+    detect-secrets:
+      glob: "*.{py,csv,json,md,toml,yml,txt}"
+      run: detect-secrets-hook --baseline .secrets.baseline {staged_files}
