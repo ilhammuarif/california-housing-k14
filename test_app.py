@@ -50,6 +50,10 @@ class HousingTests(unittest.TestCase):
                 app = AppTest.from_string(src.replace("current.run()", f"pages['{name}']._page()"),
                                           default_timeout=30).run()
                 self.assertFalse(app.exception)
+                if name == "prep":
+                    paragraphs = [item.value for item in app.markdown]
+                    self.assertTrue(any("158,39 USD" in text for text in paragraphs))
+                    self.assertFalse(any(text.count("$") > 1 for text in paragraphs))
                 if name == "predict":
                     app.button[0].click().run()
                     self.assertTrue(app.metric)

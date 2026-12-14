@@ -12,4 +12,8 @@ R² latih dihitung dari prediksi pada bagian latih agar fungsi penilaian pencari
 
 ## Penerapan
 
-Gunakan Streamlit Community Cloud dengan app.py dan Python 3.13. Setelah perubahan model, jalankan pengujian dan periksa contoh tunggal serta CSV pada versi daring.
+[Aplikasi publik](https://california-housing-k14.streamlit.app/) berjalan di Streamlit Community Cloud dari branch `main` dengan `app.py` dan Python 3.13.
+
+Pada 15 Desember 2026, pengujian tanpa login mencakup tujuh halaman, filter dan unduhan EDA, pemeringkatan tiga metrik, serta prediksi satu wilayah dan unggahan CSV. Estimasi wilayah 9695 dari model akhir sebesar 156.963,48 USD. Templat sepuluh baris menghasilkan median prediksi sekitar 286.050 USD. Aplikasi menolak berkas dengan kolom tambahan.
+
+Teks perbandingan memakai satuan USD agar Markdown tidak mengubah angka menjadi rumus. Unduhan estimasi tunggal tidak memicu penghitungan ulang. Setelah mengganti model, jalankan kembali pengujian sebelum menerbitkan perubahan.

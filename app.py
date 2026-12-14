@@ -188,7 +188,7 @@ def processing():
                          "4 indikator dengan <1H OCEAN sebagai acuan"]}).set_index("Tahap"))
         st.caption("Median 434 berlaku pada pembagian 80/20. Model untuk prediksi belajar kembali dari semua baris.")
         with st.expander("Mengapa nilai tinggi dipertahankan?"):
-            st.write("Dalam eksperimen notebook pada wilayah seharga minimal US$450.000, MAE turun dari US$142.883,34 menjadi US$82.855,29 saat wilayah mahal tetap diikutkan dalam pelatihan.")
+            st.write("Pada wilayah dengan median nilai rumah minimal 450.000 USD, MAE turun dari 142.883,34 USD menjadi 82.855,29 USD ketika wilayah mahal tetap diikutkan dalam pelatihan.")
     with b:
         ratios = np.cumsum(report["ratios"]) * 100
         k = report["components"]
@@ -199,13 +199,13 @@ def processing():
             tooltip=["Komponen", alt.Tooltip("Variansi:Q", format=".3f")])
         chart(line + alt.Chart(pd.DataFrame({"y": [95]})).mark_rule(
             color=GOLD, strokeDash=[6, 4]).encode(y="y:Q"), 230)
-        st.write("Pada uji Colab, RMSE Random Forest naik dari **US$50.007,88** menjadi **US$64.988,51** setelah PCA. Model utama mempertahankan 12 fitur karena lebih akurat.")
+        st.write("Pada uji Colab, RMSE Random Forest naik dari **50.007,88 USD** menjadi **64.988,51 USD** setelah PCA. Model utama mempertahankan 12 fitur karena lebih akurat.")
         st.caption("Garis putus-putus menandai ambang 95%. Hanya delapan fitur numerik yang distandardisasi. Empat indikator lokasi tetap biner.")
     with c:
         st.subheader("Enam konfigurasi, tiga lipatan internal")
         st.write("RandomizedSearchCV memilih kombinasi dengan RMSE terendah pada data latih. Tabel berikut memakai 4.128 wilayah uji yang sama.")
         table_scores(pd.DataFrame(report["split"]).T.loc[["Random Forest", "Setelah optimasi"]])
-        st.write("RMSE turun sekitar US$158,39, sedangkan MAE naik US$96,63. Perubahan ini menunjukkan bahwa optimasi satu metrik dapat memperburuk metrik lain.")
+        st.write("RMSE turun sekitar 158,39 USD, sedangkan MAE naik 96,63 USD. Perubahan ini menunjukkan bahwa optimasi satu metrik dapat memperburuk metrik lain.")
         st.json({k.replace("reg__", ""): v for k, v in report["params"].items()})
 
 
@@ -273,7 +273,8 @@ def single():
         st.write("Model akhir dilatih pada seluruh 20.640 baris. Hasil ini berlaku untuk skenario yang dikirim terakhir.")
         if index == 9695 and all(example[k] == v for k, v in record.items()):
             st.info(f"Nilai tercatat {number(example[TARGET])} USD. Contoh Colab memakai model yang hanya dilatih pada 80% data dan menghasilkan {number(report['demo'], 2)} USD. Model akhir di aplikasi sudah melihat baris ini.")
-        st.download_button("Unduh estimasi", result.to_csv(index=False), "estimasi.csv", "text/csv")
+        st.download_button("Unduh estimasi", result.to_csv(index=False), "estimasi.csv",
+                           "text/csv", on_click="ignore")
 
 
 def batch():

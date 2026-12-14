@@ -1,5 +1,7 @@
 # California Housing · Kelompok 14
 
+[Buka aplikasi di Streamlit Community Cloud](https://california-housing-k14.streamlit.app/)
+
 Aplikasi Streamlit untuk menelusuri nilai median rumah per wilayah sensus California tahun 1990. Nilai dolar dalam aplikasi bersifat historis. Model tidak ditujukan untuk menilai properti saat ini.
 
 ## Menjalankan aplikasi
