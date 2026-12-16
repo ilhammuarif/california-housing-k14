@@ -25,3 +25,5 @@ Beranda dan Tentang proyek menampilkan anggota Kelompok 14 beserta kelas dan NIM
 Berkas style.css dan coast.svg disertakan bersama app.py. Tidak ada perubahan model, data, dependensi, atau alamat halaman. Pengujian lokal mencakup tujuh halaman, identitas tim, perpindahan kategori lokasi, pemeringkatan model, prediksi contoh, dan validasi CSV. Pemeriksaan browser pada lebar 360, 390, 1.024, dan 1.280 piksel membantu memperbaiki kontras tombol dan urutan filter pada layar kecil.
 
 Saat memperbarui Streamlit, jalankan kembali `python -m unittest -v test_app` dan periksa tata letak navigasi serta kartu pada layar ponsel.
+
+Bagian bawah sidebar menampilkan nama dan NIM kedua anggota di semua halaman. Identitas memakai daftar anggota yang sama dengan beranda dan halaman Tentang proyek. Uji halaman memeriksa sidebar dan konten utama secara terpisah.

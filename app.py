@@ -17,12 +17,17 @@ BRAND = """<div class="brand"><span class="mark" aria-hidden="true"></span>
 <div>California Housing<small>Machine Learning · Kelompok 14</small></div></div>"""
 
 
-def team():
+def team(*, sidebar=False):
     people = "".join(
         f'<div class="person"><span class="avatar" aria-hidden="true">{initials}</span>'
         f'<div><strong>{name}</strong><small>NIM {nim}</small></div></div>'
         for initials, name, nim in MEMBERS
     )
+    if sidebar:
+        return f"""<section class="campus" aria-label="Anggota Kelompok 14">
+            <strong>Kelompok 14 · 05TPLE012</strong>
+            <div class="members">{people}</div>
+            <small>Teknik Informatika<br>Universitas Pamulang</small></section>"""
     return f"""<section class="team" aria-label="Anggota Kelompok 14">
         <div class="credit"><div><strong>Kelompok 14</strong><small>Kelas 05TPLE012</small></div></div>
         {people}</section>"""
@@ -370,6 +375,5 @@ with st.sidebar:
         for key in keys:
             with st.container(key="active_link" if current is pages[key] else f"link_{key}"):
                 st.page_link(pages[key], width="stretch")
-    st.html("""<div class="campus"><div>Kelompok 14 · 05TPLE012
-            <small>Teknik Informatika<br>Universitas Pamulang</small></div></div>""")
+    st.html(team(sidebar=True))
 current.run()

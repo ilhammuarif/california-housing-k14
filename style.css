@@ -9,7 +9,7 @@
 [data-testid=stSidebar] [data-testid=stPageLink] a:hover {background:#f0f6f5}
 [data-testid=stSidebar] .st-key-active_link [data-testid=stPageLink] a {background:#dff2ec;color:#086558;font-weight:700}
 [data-testid=stPageLink] a p {font-size:15px}
-.brand,.person,.credit,.team,.campus {display:flex;align-items:center}
+.brand,.person,.credit,.team {display:flex;align-items:center}
 .brand {gap:11px;margin:0 0 12px 8px;font-size:18px;font-weight:750;letter-spacing:-.5px}
 .mark {display:block;flex:none;width:38px;height:38px;border-radius:11px;background:#086b60;position:relative}
 .mark:before,.mark:after {content:"";position:absolute}
@@ -18,7 +18,18 @@
 .brand small,.team small,.campus small {display:block;font-size:13px;letter-spacing:0;color:#516b71;font-weight:400}
 .nav-title,.eyebrow,.hero-label {font-size:11px;letter-spacing:1.5px;font-weight:750;text-transform:uppercase}
 .nav-title {margin:12px 0 2px 12px;color:#587079}
-.campus {border-top:1px solid #dde8e5;margin:14px 10px 0;padding-top:16px;font-size:14px;font-weight:650}
+.campus {border-top:1px solid #dde8e5;margin:14px 10px 0;padding-top:14px;font-size:14px;line-height:1.4}
+.campus .members {display:grid;gap:10px;margin:12px 0}
+.campus .person {gap:9px}
+.campus .avatar {width:33px;height:33px;flex:none;font-size:12px}
+.campus strong {display:block;color:#163b43;font-size:14px;font-weight:700}
+@media(max-height:810px) {
+  [data-testid=stSidebar] [data-testid=stVerticalBlock] {gap:3px}
+  [data-testid=stSidebar] [data-testid=stPageLink] a {padding-block:.24rem}
+  .nav-title {margin-top:8px}
+  .campus {margin-top:10px;padding-top:10px}
+  .campus .members {gap:8px;margin:9px 0}
+}
 .eyebrow {color:#0a7064;margin-bottom:6px}
 h1,h2,h3 {letter-spacing:-.7px;text-wrap:balance}
 .page-title h1,.hero h1 {font-weight:760;line-height:1.06;letter-spacing:-1.5px;padding:0;color:#143841}

@@ -50,11 +50,13 @@ class HousingTests(unittest.TestCase):
                 app = AppTest.from_string(src.replace("current.run()", f"pages['{name}']._page()"),
                                           default_timeout=30).run()
                 self.assertFalse(app.exception)
-                if name in ("home", "about"):
-                    html = " ".join(item.proto.body for item in app.get("html"))
-                    for text in ("Kelompok 14", "05TPLE012", "Ilham Mu'arif", "241011401801",
-                                 "Nacodeus Sipahutar", "241011403091"):
-                        self.assertIn(text, html)
+                sidebar = " ".join(item.proto.body for item in app.sidebar.get("html"))
+                main = " ".join(item.proto.body for item in app.main.get("html"))
+                for text in ("Kelompok 14", "05TPLE012", "Ilham Mu'arif", "241011401801",
+                             "Nacodeus Sipahutar", "241011403091"):
+                    self.assertIn(text, sidebar)
+                    if name in ("home", "about"):
+                        self.assertIn(text, main)
                 if name == "home":
                     self.assertEqual([m.value for m in app.metric], ["20.640", "US$ 179.700", "US$ 47.789", "0,82835"])
                     for zone, count in [("ISLAND", "5"), ("INLAND", "6.551"), ("Semua", "20.640")]:
