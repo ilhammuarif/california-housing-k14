@@ -17,11 +17,15 @@ Buka alamat yang tercetak di terminal. Data dan model sudah tersedia. Aplikasi t
 
 ## Skenario demonstrasi
 
-1. Buka Data & EDA. Filter lokasi, ubah rentang usia, bandingkan histogram dengan korelasi, lalu aktifkan enam klaster di peta.
-2. Periksa pembagian 80/20, imputasi median, standardisasi, pengodean kategori, PCA 95% dan optimasi Random Forest.
-3. Bandingkan enam model menurut RMSE, MAE atau R². Periksa perubahan saat lipatan dibentuk menurut wilayah.
-4. Hitung satu estimasi dengan contoh 9695. Prediksi contoh notebook menggunakan model latih 80%. Model aplikasi telah dilatih kembali pada 100% data sehingga hasilnya berbeda.
-5. Di menu Banyak wilayah, unduh templat atau coba contoh langsung. Berkas UTF-8 menggunakan pemisah koma, titik desimal, sembilan kolom, maksimum 2 MB dan 5.000 baris. Hanya total_bedrooms yang boleh kosong. Unggahan diproses di memori dan tidak ditulis ke disk oleh kode aplikasi.
+1. Di **Beranda**, lihat nama dan NIM anggota Kelompok 14. Identitas juga muncul di bagian bawah panel kiri di ketujuh halaman. Di **Bandingkan lokasi**, pilih **Pulau** untuk menampilkan lima wilayah pada peta. Kartu ringkasan tetap memakai data keseluruhan.
+2. Buka **Eksplorasi data (EDA)**. Pilih lokasi, ubah rentang usia, bandingkan histogram dengan korelasi, lalu aktifkan enam klaster di peta.
+3. Buka **Persiapan data & PCA**. Periksa pembagian 80/20, imputasi median, standardisasi, pengodean kategori, PCA 95% dan optimasi Random Forest.
+4. Di **Evaluasi model**, urutkan enam model menurut RMSE, MAE atau R². Bandingkan validasi acak dengan validasi berdasarkan wilayah.
+5. Klik **Coba prediksi** di beranda atau pilih **Satu wilayah** di panel kiri. Hitung estimasi contoh 9695. Model aplikasi belajar dari semua baris, sedangkan model contoh notebook hanya belajar dari 80% data.
+6. Di **Banyak wilayah (CSV)**, pilih **Coba dengan data templat** untuk menguji sepuluh wilayah. Untuk unggahan sendiri, gunakan CSV UTF-8 dengan pemisah koma, titik desimal, sembilan kolom, maksimum 2 MB dan 5.000 baris. Hanya total_bedrooms yang boleh kosong. Aplikasi memproses unggahan di memori.
+7. Buka **Tentang proyek** untuk melihat anggota, kesimpulan, keterbatasan model dan penerapan Bab 3–7.
+
+Saat menyalin aplikasi, sertakan `style.css` dan `coast.svg` di folder yang sama dengan `app.py`. Keduanya mengatur tampilan dan ilustrasi beranda.
 
 ## Reproduksi
 
