@@ -17,3 +17,11 @@ R² latih dihitung dari prediksi pada bagian latih agar fungsi penilaian pencari
 Pada 15 Desember 2026, pengujian tanpa login mencakup tujuh halaman, filter dan unduhan EDA, pemeringkatan tiga metrik, serta prediksi satu wilayah dan unggahan CSV. Estimasi wilayah 9695 dari model akhir sebesar 156.963,48 USD. Templat sepuluh baris menghasilkan median prediksi sekitar 286.050 USD. Aplikasi menolak berkas dengan kolom tambahan.
 
 Teks perbandingan memakai satuan USD agar Markdown tidak mengubah angka menjadi rumus. Unduhan estimasi tunggal tidak memicu penghitungan ulang. Setelah mengganti model, jalankan kembali pengujian sebelum menerbitkan perubahan.
+
+## Pembaruan antarmuka · 16 Desember 2026
+
+Beranda dan Tentang proyek menampilkan anggota Kelompok 14 beserta kelas dan NIM sesuai laporan. Empat pintasan menghubungkan eksplorasi, persiapan, evaluasi, dan prediksi. Pilihan lokasi di beranda menyaring titik pada peta dan menyoroti median kategori pada grafik. Kartu metrik tetap merujuk pada seluruh data dan validasi acak. Grafik memakai semua wilayah dalam tiap kategori, sedangkan peta menampilkan paling banyak 4.500 titik.
+
+Berkas style.css dan coast.svg disertakan bersama app.py. Tidak ada perubahan model, data, dependensi, atau alamat halaman. Pengujian lokal mencakup tujuh halaman, identitas tim, perpindahan kategori lokasi, pemeringkatan model, prediksi contoh, dan validasi CSV. Pemeriksaan browser pada lebar 360, 390, 1.024, dan 1.280 piksel membantu memperbaiki kontras tombol dan urutan filter pada layar kecil.
+
+Saat memperbarui Streamlit, jalankan kembali `python -m unittest -v test_app` dan periksa tata letak navigasi serta kartu pada layar ponsel.

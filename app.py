@@ -1,3 +1,4 @@
+from base64 import b64encode
 import json
 import altair as alt
 import numpy as np
@@ -8,32 +9,25 @@ from housing import (CAT, FEATURES, LABEL, TARGET, ZONE, dataset, money, number,
                      predict)
 from train import SEED, ROOT
 
-TEAL, BLUE, GOLD = "#087566", "#305D86", "#D98541"
+TEAL, GOLD = "#087566", "#D98541"
 st.set_page_config(page_title="California Housing · Kelompok 14", page_icon="🏡", layout="wide")
-st.html("""
-<style>
-[data-testid=stMainBlockContainer] {max-width:1230px;padding-top:3.7rem;padding-bottom:2.5rem}
-[data-testid=stMetric] {background:white;border:1px solid #d9e5e2;padding:14px 17px;border-radius:14px}
-[data-testid=stMetricValue] {font-size:clamp(19px,2vw,27px);font-weight:680;letter-spacing:-.6px}
-[data-testid=stVerticalBlockBorderWrapper] {background:white}
-[data-testid=stSidebarNav] {padding-top:1.2rem}
-.hero {background:linear-gradient(115deg,#103741,#105650);color:white;border-radius:20px;
-padding:clamp(21px,3vw,42px);margin:0 0 6px}
-.kicker,.eyebrow {font-size:12px;font-weight:700;letter-spacing:1.65px;color:#9fe6cf;text-transform:uppercase}
-.eyebrow {color:#087566}
-.hero h1 {font-size:clamp(32px,4vw,52px);color:white;letter-spacing:-1.8px;line-height:1.07;padding:12px 0;margin:0}
-.hero p {color:#e5f2ee;max-width:630px;margin:0;font-size:16px}
-h1,h2,h3 {letter-spacing:-.65px}
-[data-testid=stSidebar] a[aria-current=page] {font-weight:bold;color:#076e5e}
-[data-testid=stMetricValue] > div, [data-testid=stMetricLabel] p {white-space:normal!important}
-@media (max-width:1160px) {
-  [data-testid=stMain] [data-testid=stHorizontalBlock] {flex-wrap:wrap!important}
-  [data-testid=stMain] [data-testid=stColumn] {width:100%!important;flex:1 1 100%!important}
-  [data-testid=stMain] [data-testid=stColumn]:has([data-testid=stMetric]) {
-     flex:1 1 calc(50% - 1rem)!important; min-width:144px!important}
-}
-</style>
-""")
+st.html(ROOT / "style.css")
+MEMBERS = (("IM", "Ilham Mu'arif", "241011401801"), ("NS", "Nacodeus Sipahutar", "241011403091"))
+BRAND = """<div class="brand"><span class="mark" aria-hidden="true"></span>
+<div>California Housing<small>Machine Learning · Kelompok 14</small></div></div>"""
+
+
+def team():
+    people = "".join(
+        f'<div class="person"><span class="avatar" aria-hidden="true">{initials}</span>'
+        f'<div><strong>{name}</strong><small>NIM {nim}</small></div></div>'
+        for initials, name, nim in MEMBERS
+    )
+    return f"""<section class="team" aria-label="Anggota Kelompok 14">
+        <div class="credit"><div><strong>Kelompok 14</strong><small>Kelas 05TPLE012</small></div></div>
+        {people}</section>"""
+
+
 try:
     df, report, folds = dataset()
 except (ValueError, OSError) as err:
@@ -47,9 +41,8 @@ best = scores.iloc[0]
 
 
 def heading(section, title, intro):
-    st.html(f'<div class="eyebrow">{section}</div>')
-    st.title(title)
-    st.write(intro)
+    st.html(f"""<header class="page-title"><div class="eyebrow">{section}</div>
+        <h1>{title}</h1><p>{intro}</p></header>""")
 
 
 def stats(items):
@@ -64,7 +57,7 @@ def chart(obj, height=285):
                      theme=None, width="stretch")
 
 
-def map_view(frame, clusters=False):
+def map_view(frame, clusters=False, *, height=305):
     sample = frame.sample(min(len(frame), 4500), random_state=SEED).copy()
     if clusters:
         dist = sample[["longitude", "latitude"]].to_numpy()[:, None] - np.array(report["centers"])
@@ -73,42 +66,75 @@ def map_view(frame, clusters=False):
     else:
         color = alt.Color(TARGET + ":Q", scale=alt.Scale(scheme="viridis", domain=[15000, 500001]),
                           legend=alt.Legend(title="US$", format="~s", orient="bottom"))
-    layer = alt.Chart(sample).mark_circle(size=23, opacity=.79).encode(
+    sample["Lokasi"] = sample[CAT].map(ZONE)
+    layer = alt.Chart(sample).mark_circle(size=65 if len(sample) < 100 else 23, opacity=.79).encode(
         x=alt.X("longitude:Q", title="Bujur", scale=alt.Scale(domain=[-125, -114])),
         y=alt.Y("latitude:Q", title="Lintang", scale=alt.Scale(domain=[32, 42.5])),
         color=color,
         tooltip=[alt.Tooltip(TARGET + ":Q", title="Nilai median", format="$,.0f"),
-                 alt.Tooltip(CAT + ":N", title="Lokasi"), "longitude", "latitude"])
-    chart(layer.interactive(), 305)
-    st.caption(f"Menampilkan {number(len(sample))} wilayah. Geser atau perbesar untuk melihat detail.")
+                 "Lokasi", alt.Tooltip("longitude:Q", title="Bujur"),
+                 alt.Tooltip("latitude:Q", title="Lintang")])
+    chart(layer.interactive(), height)
+    st.caption(f"Peta menampilkan {number(len(sample))} dari {number(len(frame))} wilayah. "
+               "Geser atau perbesar untuk melihat detail.")
+
+
+def compare_locations(selected):
+    medians = df.groupby(CAT)[TARGET].median().sort_values(ascending=False)
+    bars = []
+    for zone, value in medians.items():
+        state = "chosen" if selected in ("Semua", zone) else ""
+        bars.append(f"""<div class="{state}">
+            <div class="line-label"><span>{ZONE[zone]}</span><strong>{money(value)}</strong></div>
+            <div class="track"><div style="width:{value / medians.max():.3%}"></div></div></div>""")
+    st.html('<div class="compare">' + "".join(bars) + '</div>')
 
 
 def home():
-    st.html("""<section class="hero"><div class="kicker">Kelompok 14 &nbsp; / &nbsp; Sensus 1990</div>
-    <h1>California Housing</h1><p>Di wilayah mana nilai rumah cenderung lebih tinggi?
-    Telusuri pola di sepanjang pesisir California dan uji prediksi untuk sebuah wilayah sensus.</p></section>""")
-    stats([("Wilayah sensus", number(len(df))), ("Median seluruh data", money(df[TARGET].median())),
-           ("RMSE terendah", money(best.RMSE)), ("R² validasi acak", number(best.R2, 5))])
-    left, right = st.columns([1.25, 1], gap="medium")
-    with left, st.container(border=True):
-        st.subheader("Nilai rumah per wilayah")
-        map_view(df)
-    with right, st.container(border=True):
-        st.subheader("Seberapa akurat modelnya?")
-        st.write("**HistGradientBoosting** menghasilkan RMSE terendah dari enam model dalam validasi silang lima lipatan.")
-        comparison = pd.DataFrame({"Validasi": ["Acak", "Spasial"], "R2": [best.R2, spatial.R2]})
-        bars = alt.Chart(comparison).encode(
-            x=alt.X("R2:Q", scale=alt.Scale(domain=[0, 1]), axis=None),
-            y=alt.Y("Validasi:N", title=None, sort=None))
-        chart(bars.mark_bar(size=21, cornerRadiusEnd=5).encode(
-            color=alt.Color("Validasi:N", scale=alt.Scale(range=[TEAL, GOLD]), legend=None))
-            + bars.mark_text(align="left", dx=6, fontWeight=700).encode(text=alt.Text("R2:Q", format=".3f")), 78)
-        st.write("R² turun ketika lokasi uji dipisahkan dari wilayah latih. Prediksi di wilayah baru perlu diuji kembali.")
-        st.button("Coba prediksi wilayah", icon=":material/arrow_forward:", type="primary",
-                  on_click=None, key="to_predict", width="stretch")
-        if st.session_state.get("to_predict"):
-            st.switch_page(pages["predict"])
-        st.caption("Nilai dalam dolar AS tahun 1990. Satu baris merepresentasikan satu wilayah, bukan satu unit rumah.")
+    coast = b64encode((ROOT / "coast.svg").read_bytes()).decode("ascii")
+    st.html(f"""<section class="hero"><div class="hero-copy">
+        <div class="hero-label">Machine Learning · Sensus 1990</div>
+        <h1>California Housing</h1>
+        <p>Jelajahi nilai rumah per wilayah sensus, bandingkan enam model regresi, dan coba prediksi sendiri.</p>
+        </div><div class="panorama" aria-hidden="true"
+        style="background-image:url(data:image/svg+xml;base64,{coast})"></div></section>{team()}""")
+    with st.container(key="route"):
+        steps = [("eda", "Jelajahi data", "explore"), ("prep", "Siapkan data", "tune"),
+                 ("metrics", "Evaluasi model", "bar_chart"), ("predict", "Coba prediksi", "arrow_forward")]
+        for col, (key, label, icon) in zip(st.columns(4), steps):
+            col.page_link(pages[key], label=label, icon=f":material/{icon}:", width="stretch")
+
+    stats([(":material/map: Wilayah sensus", number(len(df))),
+           (":material/house: Nilai median", money(df[TARGET].median())),
+           (":material/target: RMSE terendah", money(best.RMSE)),
+           (":material/monitoring: R² validasi acak", number(best.R2, 5))])
+
+    with st.container(key="location_view"):
+        left, right = st.columns([1.22, 1])
+    with right, st.container(key="places"):
+        st.subheader("Bandingkan lokasi", anchor=False)
+        zone = st.selectbox("Lokasi pada peta", ["Semua", *ZONE], key="home_zone",
+                            format_func=lambda z: ZONE.get(z, "Semua lokasi"))
+        compare_locations(zone)
+        chosen = df if zone == "Semua" else df[df[CAT] == zone]
+        if zone == "ISLAND":
+            st.caption("Hanya lima wilayah pulau. Median ini perlu ditafsirkan dengan hati-hati.")
+        elif zone == "Semua":
+            st.caption("Setiap batang menunjukkan median nilai rumah dalam satu kategori lokasi (USD tahun 1990).")
+        else:
+            change = chosen[TARGET].median() - df[TARGET].median()
+            direction = "di atas" if change > 0 else "di bawah"
+            st.caption(f"Median {ZONE[zone].lower()} berada {money(abs(change))} {direction} median seluruh data.")
+    with left, st.container(key="map"):
+        st.subheader("Peta nilai rumah", anchor=False)
+        map_view(chosen, height=272)
+    with st.expander("Apa arti skor model di beranda?", icon=":material/insights:"):
+        st.write(f"Pada validasi acak lima lipatan, **HistGradientBoosting** memiliki RMSE terendah "
+                 f"({number(best.RMSE, 2)} USD). RMSE memberi bobot lebih besar pada kesalahan besar.")
+        st.write(f"R² turun dari {number(best.R2, 5)} menjadi {number(spatial.R2, 5)} saat wilayah uji "
+                 "dipisahkan secara geografis. Hasil di wilayah baru perlu diuji kembali.")
+        st.page_link(pages["metrics"], label="Lihat perbandingan enam model", icon=":material/bar_chart:")
+    st.caption("Sumber data · Sensus California 1990. Angka menunjukkan nilai historis per wilayah sensus.")
 
 
 def exploration():
@@ -123,7 +149,7 @@ def exploration():
         st.warning("Tidak ada wilayah pada filter ini. Perlebar rentang usia.")
         return
     stats([("Wilayah", number(len(part))), ("Nilai median", money(part[TARGET].median())),
-           ("Kamar tidur kosong", number(part.total_bedrooms.isna().sum())),
+           ("Data kamar tidur kosong", number(part.total_bedrooms.isna().sum())),
            ("Duplikat", number(part.duplicated().sum()))])
     a, b, c, d = st.tabs(["Distribusi", "Korelasi", "Peta & klaster", "Tabel data"])
     with a:
@@ -139,7 +165,10 @@ def exploration():
                 x2="Sampai:Q", y="Jumlah:Q", tooltip=["Dari", "Sampai", "Jumlah"]))
             st.caption(f"Rata-rata {number(nonempty.mean(), 2)} · Median {number(nonempty.median(), 2)} · "
                        f"Nilai kosong {number(part[field].isna().sum())}")
-        st.write("Terdapat 965 wilayah dengan nilai tercatat US$500.001 pada data penuh. Batas pencatatan ini membuat perbedaan antarwilayah mahal sulit terlihat.")
+        if field == TARGET:
+            capped = int((part[TARGET] == 500001).sum())
+            st.write(f"Nilai {number(500001)} USD tercatat di {number(capped)} wilayah pada pilihan ini. "
+                     "Batas pencatatan ini menyulitkan perbandingan antarwilayah mahal.")
     with b:
         corr = part.corr(numeric_only=True)[TARGET].drop(TARGET).dropna().sort_values()
         if len(corr) and len(part) >= 3:
@@ -215,6 +244,10 @@ def evaluation():
     metric = st.radio("Urutkan menurut", ["RMSE", "MAE", "R2"], horizontal=True,
                       format_func=lambda v: "R²" if v == "R2" else v)
     order = scores.sort_values(metric, ascending=metric != "R2")
+    tips = {"RMSE": "Kesalahan besar mendapat bobot lebih tinggi. Nilai yang lebih kecil lebih baik.",
+            "MAE": "Rata-rata selisih absolut antara nilai prediksi dan nilai sensus. Semakin kecil, semakin baik.",
+            "R2": "Skor ini membandingkan model dengan prediksi rata-rata. Semakin dekat ke 1, semakin baik."}
+    st.caption(tips[metric])
     st.subheader(f"{order.index[0]} unggul pada {('R²' if metric == 'R2' else metric)}")
     tab = order.rename_axis("Model").reset_index()
     chart(alt.Chart(tab).mark_bar(cornerRadiusEnd=5, size=24).encode(
@@ -223,7 +256,6 @@ def evaluation():
         color=alt.condition(alt.datum.Model == order.index[0], alt.value(TEAL), alt.value("#a9cfc9")),
         tooltip=["Model", "RMSE", "MAE", "R2"]), 225)
     table_scores(order[["MAE", "RMSE", "R2"]])
-    st.write("MAE mengukur rata-rata selisih absolut. RMSE memberi bobot lebih besar pada kesalahan besar. Keduanya lebih baik jika lebih kecil. R² lebih baik jika lebih tinggi.")
     st.subheader("Ketika model berpindah wilayah")
     table_scores(pd.DataFrame([best, spatial], index=["KFold acak", "GroupKFold spasial"])[["MAE", "RMSE", "R2"]])
     st.write("HistGradientBoosting dan Random Forest memenuhi sasaran R² di atas 0,80 dan MAE di bawah US$35.000 pada pembagian acak. HistGradientBoosting gagal memenuhi keduanya ketika kotak geografis satu derajat dipisahkan antarlipatan.")
@@ -299,30 +331,45 @@ def batch():
 
 
 def about():
-    heading("06  /  Dokumentasi", "Tentang proyek", "Praktikum Machine Learning · Kelompok 14 · Universitas Pamulang")
+    heading("06  /  Dokumentasi", "Tentang proyek", "Praktikum Machine Learning · Tahun akademik 2026/2027")
+    st.html(team())
+    st.write("**Teknik Informatika** · Fakultas Ilmu Komputer · Universitas Pamulang")
+    st.caption("Dosen pengampu · Farizi Ilham, S.Kom., M.Kom.")
     st.write("Target adalah median nilai rumah pada wilayah sensus California tahun 1990. Model ini dibuat untuk pembelajaran dan tidak menaksir harga pasar saat ini.")
+    st.subheader("Kesimpulan & saran")
+    st.write("**HistGradientBoosting** menghasilkan RMSE terendah, sementara **Random Forest** memiliki "
+             "rata-rata selisih absolut terkecil. Aplikasi menggunakan HistGradientBoosting karena kesalahan "
+             "besar lebih diperhitungkan dalam RMSE.")
+    st.write("Pada uji wilayah baru, R² turun di bawah 0,80 dan MAE melebihi 35.000 USD. "
+             "Untuk memperkirakan nilai rumah saat ini, gunakan data terbaru dan uji kembali pada wilayah tujuan.")
     st.subheader("Penerapan Bab 3–7")
     st.table(pd.DataFrame({"Bab": ["3 · SVM", "4 · Decision Tree", "5 · Random Forest", "6 · K-Means", "7 · Naïve Bayes"],
         "Implementasi": ["SVR dengan standardisasi target per lipatan", "Regresi pohon sebagai pembanding 80/20",
         "Optimasi dan uji PCA", "Enam klaster lokasi dan skor silhouette", "Klasifikasi tambahan di atas median latih"]}).set_index("Bab"))
     st.write("Buku acuan — Abu Tholib, Implementasi Machine Learning Berbasis Web dengan Framework Streamlit. Alur aplikasi mengikuti persiapan data, pemodelan, evaluasi, penyimpanan model, dan prediksi.")
     st.markdown("[Dataset California Housing dari repositori pendamping Aurélien Géron](https://github.com/ageron/handson-ml2/tree/master/datasets/housing) · [Kode aplikasi](https://github.com/ilhammuarif/california-housing-k14)")
-    st.caption("Inspirasi antarmuka dari aplikasi Streamlit Telco Churn dan WDBC. Model dan analisis menggunakan data California Housing.")
+    st.caption("Referensi antarmuka · [Telco Churn](https://telco-churn-web.streamlit.app/) "
+               "dan [WDBC](https://wdbc-classification.streamlit.app/).")
 
 
 pages = {
     "home": st.Page(home, title="Beranda", icon=":material/home:", default=True),
-    "eda": st.Page(exploration, title="Data & EDA", icon=":material/explore:", url_path="eda"),
-    "prep": st.Page(processing, title="Prapemrosesan & PCA", icon=":material/tune:", url_path="persiapan"),
+    "eda": st.Page(exploration, title="Eksplorasi data (EDA)", icon=":material/explore:", url_path="eda"),
+    "prep": st.Page(processing, title="Persiapan data & PCA", icon=":material/tune:", url_path="persiapan"),
     "metrics": st.Page(evaluation, title="Evaluasi model", icon=":material/bar_chart:", url_path="evaluasi"),
     "predict": st.Page(single, title="Satu wilayah", icon=":material/house:", url_path="prediksi"),
-    "batch": st.Page(batch, title="Banyak wilayah", icon=":material/table_view:", url_path="csv"),
+    "batch": st.Page(batch, title="Banyak wilayah (CSV)", icon=":material/table_view:", url_path="csv"),
     "about": st.Page(about, title="Tentang proyek", icon=":material/info:", url_path="tentang"),
 }
-current = st.navigation({"California Housing": [pages["home"], pages["eda"]],
-                         "Eksperimen": [pages["prep"], pages["metrics"]],
-                         "Prediksi": [pages["predict"], pages["batch"]],
-                         "Dokumentasi": [pages["about"]]}, expanded=True)
+current = st.navigation(list(pages.values()), position="hidden")
 with st.sidebar:
-    st.caption("Kelompok 14  ·  Teknik Informatika  \nUniversitas Pamulang")
+    st.html(BRAND)
+    for group, keys in [("Proyek", ("home", "eda")), ("Pemodelan", ("prep", "metrics")),
+                        ("Prediksi", ("predict", "batch")), ("Informasi", ("about",))]:
+        st.html(f'<div class="nav-title">{group}</div>')
+        for key in keys:
+            with st.container(key="active_link" if current is pages[key] else f"link_{key}"):
+                st.page_link(pages[key], width="stretch")
+    st.html("""<div class="campus"><div>Kelompok 14 · 05TPLE012
+            <small>Teknik Informatika<br>Universitas Pamulang</small></div></div>""")
 current.run()
