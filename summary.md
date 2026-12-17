@@ -27,3 +27,9 @@ Berkas style.css dan coast.svg disertakan bersama app.py. Tidak ada perubahan mo
 Saat memperbarui Streamlit, jalankan kembali `python -m unittest -v test_app` dan periksa tata letak navigasi serta kartu pada layar ponsel.
 
 Bagian bawah sidebar menampilkan nama dan NIM kedua anggota di semua halaman. Identitas memakai daftar anggota yang sama dengan beranda dan halaman Tentang proyek. Uji halaman memeriksa sidebar dan konten utama secara terpisah.
+
+## Perbandingan skenario dan dosen pengampu
+
+Nama Farizi Ilham S.Kom., M.Kom. tampil di tiap sidebar dan halaman Tentang proyek. Pada menu Satu wilayah, tombol Bandingkan skenario menjalankan contoh awal dan isian baru secara bersamaan dengan model yang sama. Hasil memuat selisih dalam dolar dan persen, tabel perubahan, serta unduhan CSV. Tombol Hitung estimasi tetap menghasilkan satu prediksi.
+
+Data, metrik Colab, dan konfigurasi hosting tetap sama. Jika kamar tidur melebihi jumlah ruangan, perbaiki masukan sebelum menghitung ulang. Jalankan `python -m unittest -v test_app` untuk memeriksa tujuh halaman, perubahan satu atau beberapa isian, selisih nol, kenaikan, penurunan, validasi input dan pergantian contoh. Jika model diganti, verifikasi kembali nilai contoh di README dan pengujian.

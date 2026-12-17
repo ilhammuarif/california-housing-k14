@@ -23,12 +23,18 @@
 .campus .person {gap:9px}
 .campus .avatar {width:33px;height:33px;flex:none;font-size:12px}
 .campus strong {display:block;color:#163b43;font-size:14px;font-weight:700}
+.campus .lecturer {margin:0 0 10px;border-left:3px solid #8dc9b9;padding-left:9px}
+.campus .lecturer small {color:#116b60;font-weight:600;font-size:12px}
+.campus .lecturer strong {font-weight:600;line-height:1.45}
 @media(max-height:810px) {
   [data-testid=stSidebar] [data-testid=stVerticalBlock] {gap:3px}
   [data-testid=stSidebar] [data-testid=stPageLink] a {padding-block:.24rem}
   .nav-title {margin-top:8px}
   .campus {margin-top:10px;padding-top:10px}
   .campus .members {gap:8px;margin:9px 0}
+  .campus .lecturer {margin-bottom:6px}
+  .brand {margin-bottom:5px}
+  [data-testid=stSidebar] [data-testid=stSidebarUserContent] {padding-bottom:12px}
 }
 .eyebrow {color:#0a7064;margin-bottom:6px}
 h1,h2,h3 {letter-spacing:-.7px;text-wrap:balance}

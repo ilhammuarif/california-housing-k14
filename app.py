@@ -13,6 +13,7 @@ TEAL, GOLD = "#087566", "#D98541"
 st.set_page_config(page_title="California Housing · Kelompok 14", page_icon="🏡", layout="wide")
 st.html(ROOT / "style.css")
 MEMBERS = (("IM", "Ilham Mu'arif", "241011401801"), ("NS", "Nacodeus Sipahutar", "241011403091"))
+LECTURER = "Farizi Ilham S.Kom., M.Kom."
 BRAND = """<div class="brand"><span class="mark" aria-hidden="true"></span>
 <div>California Housing<small>Machine Learning · Kelompok 14</small></div></div>"""
 
@@ -27,6 +28,7 @@ def team(*, sidebar=False):
         return f"""<section class="campus" aria-label="Anggota Kelompok 14">
             <strong>Kelompok 14 · 05TPLE012</strong>
             <div class="members">{people}</div>
+            <div class="lecturer"><small>Dosen pengampu</small><strong>{LECTURER}</strong></div>
             <small>Teknik Informatika<br>Universitas Pamulang</small></section>"""
     return f"""<section class="team" aria-label="Anggota Kelompok 14">
         <div class="credit"><div><strong>Kelompok 14</strong><small>Kelas 05TPLE012</small></div></div>
@@ -278,6 +280,39 @@ def evaluation():
         st.caption("Klasifikasi ini tidak menentukan nilai dolar atau peringkat model regresi.")
 
 
+def scenario_comparison(result):
+    initial, modified = result.iloc[0], result.iloc[1]
+    difference = round(modified.prediksi_usd - initial.prediksi_usd, 2)
+    direction = "Naik" if difference > 0 else "Turun" if difference < 0 else "Tetap"
+    changes = [key for key in FEATURES if initial[key] != modified[key]]
+
+    def display(key, value):
+        if key == CAT:
+            return ZONE[value]
+        return number(value, 4 if key in ("longitude", "latitude", "median_income") else 0)
+
+    st.subheader("Perbandingan skenario", anchor=False)
+    if not changes:
+        st.info("Isian masih sama dengan contoh awal. Ubah satu nilai, lalu klik Bandingkan skenario lagi.")
+    summary = f"{direction} {number(abs(difference / initial.prediksi_usd) * 100, 2)}%" if initial.prediksi_usd else direction
+    stats([("Estimasi awal", f"US$ {number(initial.prediksi_usd, 2)}"),
+           ("Estimasi baru", f"US$ {number(modified.prediksi_usd, 2)}"),
+           (f"Selisih · {summary}", f"US$ {number(abs(difference), 2)}")])
+    if changes:
+        with st.expander(f"Isian yang berubah ({len(changes)})", expanded=True):
+            st.table(pd.DataFrame({
+                "Isian": [LABEL[key] for key in changes],
+                "Awal": [display(key, initial[key]) for key in changes],
+                "Baru": [display(key, modified[key]) for key in changes],
+            }).set_index("Isian"))
+    st.caption("Kedua estimasi memakai model yang sama dan nilai dolar AS tahun 1990. "
+               "Selisih menunjukkan respons model terhadap isian, bukan bukti sebab akibat.")
+    export = result.copy()
+    export.insert(0, "skenario", ["Awal", "Baru"])
+    st.download_button("Unduh perbandingan CSV", export.to_csv(index=False),
+                       "perbandingan.csv", "text/csv", on_click="ignore")
+
+
 def single():
     heading("04  /  Prediksi", "Estimasi satu wilayah",
             "Gunakan contoh sensus atau ubah sembilan masukan. Jumlah ruangan dan penduduk dihitung untuk seluruh wilayah.")
@@ -297,13 +332,20 @@ def single():
                             dtype(df[key].max()), dtype(example[key]), **params)
         record[CAT] = cols[2].selectbox("Lokasi terhadap laut", list(ZONE),
                           index=list(ZONE).index(example[CAT]), format_func=ZONE.get)
-        st.caption("Pendapatan memakai skala dataset, misalnya 2,8542. Koordinat dibatasi rentang sensus California.")
-        submit = st.form_submit_button("Hitung estimasi", type="primary")
-    if submit:
+        st.caption("Pendapatan memakai skala dataset. Untuk membandingkan dengan contoh awal, "
+                   "ubah satu atau beberapa isian lalu pilih Bandingkan skenario.")
+        with st.container(horizontal=True):
+            submit = st.form_submit_button("Hitung estimasi", type="primary")
+            compare = st.form_submit_button("Bandingkan skenario", icon=":material/compare_arrows:")
+    if submit or compare:
+        rows = [example[FEATURES].to_dict(), record] if compare else [record]
         try:
-            result = predict(pd.DataFrame([record]), df, report)
+            result = predict(pd.DataFrame(rows), df, report)
         except (ValueError, OSError) as err:
             st.error(str(err))
+            return
+        if compare:
+            scenario_comparison(result)
             return
         price = result.prediksi_usd.iloc[0]
         st.metric("Estimasi median nilai rumah tahun 1990", f"US$ {number(price, 2)}")
@@ -339,7 +381,7 @@ def about():
     heading("06  /  Dokumentasi", "Tentang proyek", "Praktikum Machine Learning · Tahun akademik 2026/2027")
     st.html(team())
     st.write("**Teknik Informatika** · Fakultas Ilmu Komputer · Universitas Pamulang")
-    st.caption("Dosen pengampu · Farizi Ilham, S.Kom., M.Kom.")
+    st.caption(f"Dosen pengampu · {LECTURER}")
     st.write("Target adalah median nilai rumah pada wilayah sensus California tahun 1990. Model ini dibuat untuk pembelajaran dan tidak menaksir harga pasar saat ini.")
     st.subheader("Kesimpulan & saran")
     st.write("**HistGradientBoosting** menghasilkan RMSE terendah, sementara **Random Forest** memiliki "
