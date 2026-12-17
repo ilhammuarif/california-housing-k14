@@ -293,20 +293,20 @@ def scenario_comparison(result):
 
     st.subheader("Perbandingan skenario", anchor=False)
     if not changes:
-        st.info("Isian masih sama dengan contoh awal. Ubah satu nilai, lalu klik Bandingkan skenario lagi.")
+        st.info("Semua nilai masih sama dengan contoh awal. Coba ubah pendapatan median, lalu klik Bandingkan skenario lagi.")
     summary = f"{direction} {number(abs(difference / initial.prediksi_usd) * 100, 2)}%" if initial.prediksi_usd else direction
     stats([("Estimasi awal", f"US$ {number(initial.prediksi_usd, 2)}"),
            ("Estimasi baru", f"US$ {number(modified.prediksi_usd, 2)}"),
            (f"Selisih · {summary}", f"US$ {number(abs(difference), 2)}")])
     if changes:
-        with st.expander(f"Isian yang berubah ({len(changes)})", expanded=True):
+        with st.expander(f"Variabel yang diubah ({len(changes)})", expanded=True):
             st.table(pd.DataFrame({
-                "Isian": [LABEL[key] for key in changes],
+                "Variabel": [LABEL[key] for key in changes],
                 "Awal": [display(key, initial[key]) for key in changes],
                 "Baru": [display(key, modified[key]) for key in changes],
-            }).set_index("Isian"))
-    st.caption("Kedua estimasi memakai model yang sama dan nilai dolar AS tahun 1990. "
-               "Selisih menunjukkan respons model terhadap isian, bukan bukti sebab akibat.")
+            }).set_index("Variabel"))
+    st.caption("Kedua perkiraan memakai model yang sama dan dolar AS tahun 1990. "
+               "Simulasi ini tidak membuktikan hubungan sebab akibat.")
     export = result.copy()
     export.insert(0, "skenario", ["Awal", "Baru"])
     st.download_button("Unduh perbandingan CSV", export.to_csv(index=False),
@@ -328,12 +328,14 @@ def single():
             as_float = key in ["longitude", "latitude", "median_income"]
             dtype = float if as_float else int
             params = dict(step=.01, format="%.4f") if as_float else dict(step=1)
+            if key == "median_income":
+                params["help"] = "Gunakan skala pendapatan pada data sensus, seperti angka pada contoh awal."
             record[key] = cols[i % 3].number_input(LABEL[key], dtype(df[key].min()),
                             dtype(df[key].max()), dtype(example[key]), **params)
         record[CAT] = cols[2].selectbox("Lokasi terhadap laut", list(ZONE),
                           index=list(ZONE).index(example[CAT]), format_func=ZONE.get)
-        st.caption("Pendapatan memakai skala dataset. Untuk membandingkan dengan contoh awal, "
-                   "ubah satu atau beberapa isian lalu pilih Bandingkan skenario.")
+        st.caption("Ubah satu atau beberapa nilai, misalnya pendapatan median. Klik **Bandingkan skenario** "
+                   "untuk melihat perkiraan nilai rumah sebelum dan sesudah perubahan, beserta selisihnya.")
         with st.container(horizontal=True):
             submit = st.form_submit_button("Hitung estimasi", type="primary")
             compare = st.form_submit_button("Bandingkan skenario", icon=":material/compare_arrows:")

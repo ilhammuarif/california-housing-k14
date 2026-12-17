@@ -22,7 +22,7 @@ Buka alamat yang tercetak di terminal. Data dan model sudah tersedia. Aplikasi t
 3. Buka **Persiapan data & PCA**. Periksa pembagian 80/20, imputasi median, standardisasi, pengodean kategori, PCA 95% dan optimasi Random Forest.
 4. Di **Evaluasi model**, urutkan enam model menurut RMSE, MAE atau R². Bandingkan validasi acak dengan validasi berdasarkan wilayah.
 5. Klik **Coba prediksi** di beranda atau pilih **Satu wilayah** di panel kiri. Hitung estimasi contoh 9695. Model aplikasi belajar dari semua baris, sedangkan model contoh notebook hanya belajar dari 80% data.
-   Untuk mencoba **Bandingkan skenario**, ubah pendapatan median dari 2,8542 menjadi 3,8542 pada contoh yang sama. Estimasi awal 156.963,48 USD berubah menjadi 200.949,58 USD. Lihat daftar perubahan atau unduh dua baris CSV. Kedua estimasi memakai model aplikasi yang sama. Selisih 28,02% menggambarkan respons prediksi dalam simulasi, tanpa membuktikan hubungan sebab akibat.
+   Ubah pendapatan median dari 2,8542 menjadi 3,8542 lalu klik **Bandingkan skenario**. Perkiraan nilai rumah naik dari 156.963,48 USD menjadi 200.949,58 USD. Selisihnya 43.986,10 USD atau 28,02%. Angka **(1)** pada **Variabel yang diubah (1)** berarti hanya satu nilai yang diubah. Kedua perkiraan memakai model yang sama. Simulasi ini tidak membuktikan hubungan sebab akibat.
 6. Di **Banyak wilayah (CSV)**, pilih **Coba dengan data templat** untuk menguji sepuluh wilayah. Untuk unggahan sendiri, gunakan CSV UTF-8 dengan pemisah koma, titik desimal, sembilan kolom, maksimum 2 MB dan 5.000 baris. Hanya total_bedrooms yang boleh kosong. Aplikasi memproses unggahan di memori.
 7. Buka **Tentang proyek** untuk melihat anggota, kesimpulan, keterbatasan model dan penerapan Bab 3–7.
 

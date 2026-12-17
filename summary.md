@@ -33,3 +33,5 @@ Bagian bawah sidebar menampilkan nama dan NIM kedua anggota di semua halaman. Id
 Nama Farizi Ilham S.Kom., M.Kom. tampil di tiap sidebar dan halaman Tentang proyek. Pada menu Satu wilayah, tombol Bandingkan skenario menjalankan contoh awal dan isian baru secara bersamaan dengan model yang sama. Hasil memuat selisih dalam dolar dan persen, tabel perubahan, serta unduhan CSV. Tombol Hitung estimasi tetap menghasilkan satu prediksi.
 
 Data, metrik Colab, dan konfigurasi hosting tetap sama. Jika kamar tidur melebihi jumlah ruangan, perbaiki masukan sebelum menghitung ulang. Jalankan `python -m unittest -v test_app` untuk memeriksa tujuh halaman, perubahan satu atau beberapa isian, selisih nol, kenaikan, penurunan, validasi input dan pergantian contoh. Jika model diganti, verifikasi kembali nilai contoh di README dan pengujian.
+
+Petunjuk di atas tombol Bandingkan skenario menjelaskan cara membandingkan perkiraan awal dan baru. Tabel Variabel yang diubah hanya menampilkan nilai yang berbeda dari contoh awal. Angka dalam kurung menghitung jumlah variabel tersebut.
